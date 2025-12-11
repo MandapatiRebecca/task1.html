@@ -1,0 +1,398 @@
+
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GreenScape — Gardening tips & eco-shopping</title>
+  <style>
+    /* --- Reset & base --- */
+    :root{
+      --bg:#f6fbf2; --card:#ffffff; --muted:#6b6b6b; --accent:#2b8a3e; --accent-2:#66b26b; --danger:#e05252;
+      --glass: rgba(255,255,255,0.6);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#ecf9ef 0%,var(--bg) 100%);color:#12210f}
+    a{color:inherit;text-decoration:none}
+
+    /* --- Layout --- */
+    .container{max-width:1100px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:18px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h1{font-size:20px;margin:0}
+    .searchbar{flex:1;display:flex;gap:8px;align-items:center}
+    .searchbar input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:rgba(255,255,255,0.9)}
+    .btn{background:var(--accent);color:white;padding:9px 12px;border-radius:10px;border:0;cursor:pointer}
+    .secondary{background:transparent;border:1px solid rgba(0,0,0,0.06);color:var(--accent);}
+
+    /* --- Grid --- */
+    .main-grid{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+
+    /* --- Cards --- */
+    .card{background:var(--card);border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(14,32,12,0.06)}
+    .section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+
+    /* --- Tips list --- */
+    .tips-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .tip{padding:12px;border-radius:10px;border:1px solid rgba(0,0,0,0.03)}
+    .category-pill{display:inline-block;padding:6px 8px;font-size:12px;border-radius:999px;background:var(--glass);border:1px solid rgba(0,0,0,0.04)}
+
+    /* --- Plant guide --- */
+    .plant-card{display:flex;gap:12px;align-items:center}
+    .plant-card img{width:84px;height:64px;object-fit:cover;border-radius:8px}
+    .meta{font-size:13px;color:var(--muted)}
+
+    /* --- Products --- */
+    .product{display:flex;gap:10px;align-items:center}
+    .product img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+    .price{font-weight:700}
+
+    /* --- Responsive --- */
+    @media (max-width:980px){
+      .main-grid{grid-template-columns:1fr;}
+      .searchbar{order:3;width:100%}
+      header{flex-direction:column;align-items:flex-start}
+    }
+
+    /* --- small utilities --- */
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+    .flex{display:flex;align-items:center}
+    .gap-8{gap:8px}
+    .rating{display:inline-flex;gap:4px;align-items:center}
+    .star{font-size:15px;color:gold}
+    .empty-star{color:#ddd}
+    .fav{cursor:pointer;padding:6px;border-radius:8px}
+
+    /* --- simple modal --- */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;padding:18px}
+    .modal{width:100%;max-width:720px}
+    .show{display:flex}
+
+    /* --- search chips --- */
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{padding:8px 10px;border-radius:999px;border:1px solid rgba(0,0,0,0.06);background:#fff;cursor:pointer}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">GS</div>
+        <div>
+          <h1>GreenScape</h1>
+          <div class="small muted">Gardening tips & eco-friendly shopping</div>
+        </div>
+      </div>
+
+      <div class="searchbar">
+        <input id="globalSearch" placeholder="Search tips, plants or products (e.g. 'tomato', 'compost')" />
+        <button class="btn" id="searchBtn">Search</button>
+        <button class="btn secondary" id="openWishlistBtn">Wishlist (<span id="wlCount">0</span>)</button>
+      </div>
+    </header>
+
+    <main class="main-grid">
+      <section>
+        <div class="card">
+          <div class="section-title">
+            <h3>Featured Gardening Tips</h3>
+            <div class="small muted">Browse by category</div>
+          </div>
+
+          <div class="chips" id="categoryChips"></div>
+
+          <div style="margin-top:12px" class="tips-list" id="tipsList">
+            <!-- tips injected -->
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="section-title">
+            <h3>Plant Care Guides</h3>
+            <div class="small muted">Seasonal & quick tips</div>
+          </div>
+
+          <div id="plantList">
+            <!-- plant cards -->
+          </div>
+
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="section-title"><h3>Environmental Articles</h3><div class="small muted">Short reads</div></div>
+          <div id="articles">
+            <!-- blog stubs -->
+          </div>
+        </div>
+
+      </section>
+
+      <aside>
+        <div class="card">
+          <div class="section-title"><h3>Eco Products</h3><div class="small muted">Curated shop</div></div>
+          <div id="productList"></div>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="section-title"><h3>Quick Plant Lookup (API)</h3><div class="small muted">Try the external plant API</div></div>
+          <div style="display:flex;gap:8px">
+            <input id="plantQuery" placeholder="e.g. Ficus, Tomato" />
+            <button class="btn" id="lookupBtn">Lookup</button>
+          </div>
+          <div id="apiResult" style="margin-top:10px"></div>
+          <small class="muted">Note: API requires valid key for live results. This demo uses mocked fallback data.</small>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- modal: plant detail -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal card" id="modalContent">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <h3 id="modalTitle">Plant</h3>
+        <button class="btn secondary" id="closeModal">Close</button>
+      </div>
+      <div id="modalBody" style="margin-top:12px"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Sample data models ---
+    const CATEGORIES = ['Soil','Seeds','Composting','Pests','Watering','Indoor','Outdoor','Sustainable'];
+
+    const TIPS = [
+      {id:1,title:'How to make compost at home',cat:'Composting', excerpt:'Use kitchen scraps and dry leaves, keep it moist and turn weekly',likes:124},
+      {id:2,title:'Watering for healthy roots',cat:'Watering', excerpt:'Early morning watering and drip irrigation reduce evaporation',likes:98},
+      {id:3,title:'Natural pest control',cat:'Pests', excerpt:'Use neem oil or introduce ladybugs to control aphids',likes:72},
+      {id:4,title:'Choosing the right potting mix',cat:'Soil', excerpt:'Mix cocopeat, compost, and perlite for a light mix',likes:56},
+      {id:5,title:'Seed starting indoors',cat:'Seeds', excerpt:'Start seeds 6-8 weeks before last frost under grow lights',likes:31}
+    ];
+
+    const PLANTS = [
+      {id:'p1',name:'Tomato',desc:'Sun-loving, regular watering. Prune suckers for better yield.',season:'Spring-Summer',img:'https://images.unsplash.com/photo-1518976024611-4888f4a6f4c0?auto=format&fit=crop&w=800&q=60'},
+      {id:'p2',name:'Basil',desc:'Great companion plant to tomato; harvest leaves often to encourage growth.',season:'Spring-Fall',img:'https://images.unsplash.com/photo-1524594154908-07f5a2b8c4c5?auto=format&fit=crop&w=800&q=60'},
+      {id:'p3',name:'Snake Plant',desc:'Low light tolerant; water sparingly. Perfect indoor plant.',season:'Year-Round',img:'https://images.unsplash.com/photo-1591012911200-10427d2c8f2a?auto=format&fit=crop&w=800&q=60'}
+    ];
+
+    const PRODUCTS = [
+      {id:'prod1',title:'Biodegradable Pots (6 pack)',price:'₹399',img:'https://images.unsplash.com/photo-1596669381771-4b6d2e7e6b8b?auto=format&fit=crop&w=400&q=60',rating:4.7},
+      {id:'prod2',title:'Organic Compost 5kg',price:'₹549',img:'https://images.unsplash.com/photo-1606851091675-8c2e03d2a7d8?auto=format&fit=crop&w=400&q=60',rating:4.4},
+      {id:'prod3',title:'Watering Can - Recycled Plastic',price:'₹699',img:'https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=400&q=60',rating:4.2}
+    ];
+
+    // --- State ---
+    let state = {
+      tips: TIPS,
+      plants: PLANTS,
+      products: PRODUCTS,
+      wishlist: JSON.parse(localStorage.getItem('greenscape_wishlist')||'[]'),
+      ratings: JSON.parse(localStorage.getItem('greenscape_ratings')||'{}')
+    };
+
+    // --- Utility functions ---
+    function el(tag, attrs={}, children=''){
+      const e = document.createElement(tag);
+      Object.entries(attrs).forEach(([k,v])=>{ if(k==='class') e.className=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2).toLowerCase(), v); else e.setAttribute(k,v); });
+      if(typeof children === 'string') e.innerHTML = children; else if(Array.isArray(children)) children.forEach(c=>e.appendChild(c));
+      return e;
+    }
+
+    // --- Render categories ---
+    function renderChips(){
+      const container = document.getElementById('categoryChips'); container.innerHTML='';
+      CATEGORIES.forEach(c=>{
+        const chip = el('div',{class:'chip', onclick:()=> filterByCategory(c) },c);
+        container.appendChild(chip);
+      });
+      const clear = el('div',{class:'chip', onclick:()=> showAllTips() },'Show all'); container.appendChild(clear);
+    }
+
+    // --- Tips ---
+    function renderTips(list){
+      const container = document.getElementById('tipsList'); container.innerHTML='';
+      list.forEach(t => {
+        const tip = el('div',{class:'tip'},[
+          el('div',{class:'flex gap-8'},[
+            el('div',{class:'category-pill'},t.cat),
+            el('div',{class:'muted small'},`${t.likes} likes`)
+          ]),
+          el('h4',{},t.title),
+          el('p',{class:'small'},t.excerpt),
+          el('div',{class:'flex', style:'margin-top:8px;gap:8px'},[
+            el('button',{class:'btn secondary', onclick:()=>openTip(t)},'Read'),
+            el('button',{class:'btn', onclick:()=>likeTip(t.id)},'Like')
+          ])
+        ]);
+        container.appendChild(tip);
+      });
+    }
+
+    function openTip(t){
+      showModal(t.title, `<p>${t.excerpt}</p><p class="muted small">Category: ${t.cat}</p>`);
+    }
+
+    function likeTip(id){
+      const found = state.tips.find(t=>t.id===id); if(found){found.likes++; renderTips(state.tips);}    
+    }
+
+    function filterByCategory(cat){ renderTips(state.tips.filter(t=>t.cat===cat)); }
+    function showAllTips(){ renderTips(state.tips); }
+
+    // --- Plants ---
+    function renderPlants(){
+      const container = document.getElementById('plantList'); container.innerHTML='';
+      state.plants.forEach(p=>{
+        const card = el('div',{class:'plant-card'},[
+          el('img',{src:p.img, alt:p.name}),
+          el('div',{},[
+            el('div',{class:'flex', style:'justify-content:space-between;align-items:center'},[
+              el('strong',{},p.name),
+              el('div',{},[
+                el('button',{class:'fav', onclick:()=>toggleWishlist(p.id)}, state.wishlist.includes(p.id)?'★':'☆')
+              ])
+            ]),
+            el('div',{class:'meta small'},p.desc),
+            el('div',{class:'small muted'},`Best: ${p.season}`),
+            el('div',{style:'margin-top:6px'},[
+              el('button',{class:'btn secondary', onclick:()=>showPlantDetails(p)},'Details')
+            ])
+          ])
+        ]);
+        container.appendChild(card);
+      });
+    }
+
+    function showPlantDetails(p){
+      const body = `
+        <div style="display:flex;gap:12px">
+          <img src="${p.img}" style="width:180px;height:120px;object-fit:cover;border-radius:8px" />
+          <div>
+            <p>${p.desc}</p>
+            <p class="muted small">Season: ${p.season}</p>
+            <p class="muted small">Care: Water moderately. Provide full sun if outdoor.</p>
+            <div style="margin-top:8px">${renderRatingWidget(p.id)}</div>
+          </div>
+        </div>
+      `;
+      showModal(p.name, body);
+    }
+
+    // --- Products ---
+    function renderProducts(){
+      const container = document.getElementById('productList'); container.innerHTML='';
+      state.products.forEach(pr=>{
+        const item = el('div',{class:'product', style:'margin-bottom:12px'},[
+          el('img',{src:pr.img,alt:pr.title}),
+          el('div',{},[
+            el('div',{},[el('strong',{},pr.title)]),
+            el('div',{class:'small muted'},pr.price),
+            el('div',{class:'small'},`Rating: ${pr.rating} / 5`),
+            el('div',{},[
+              el('button',{class:'btn secondary', onclick:()=>addToWishlist(pr.id)},'Add to wishlist')
+            ])
+          ])
+        ]);
+        container.appendChild(item);
+      });
+    }
+
+    // --- Wishlist ---
+    function toggleWishlist(itemId){
+      const idx = state.wishlist.indexOf(itemId);
+      if(idx>-1) state.wishlist.splice(idx,1); else state.wishlist.push(itemId);
+      localStorage.setItem('greenscape_wishlist', JSON.stringify(state.wishlist));
+      updateWishlistCount(); renderPlants();
+    }
+    function addToWishlist(itemId){ if(!state.wishlist.includes(itemId)) state.wishlist.push(itemId); localStorage.setItem('greenscape_wishlist', JSON.stringify(state.wishlist)); updateWishlistCount(); }
+    function updateWishlistCount(){ document.getElementById('wlCount').textContent = state.wishlist.length; }
+
+    function openWishlist(){
+      const items = state.wishlist.map(id => {
+        const p = state.products.find(x=>x.id===id) || state.plants.find(x=>x.id===id) || state.tips.find(x=>x.id===id);
+        if(!p) return null;
+        return `<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(0,0,0,0.04)"><div><strong>${p.title||p.name||p.title}</strong><div class="small muted">${p.price||p.desc||''}</div></div><div><button class="btn secondary" onclick="removeFromWishlist('${p.id}')">Remove</button></div></div>`;
+      }).filter(Boolean).join('');
+      showModal('Your Wishlist', items || '<p class="muted">No items yet</p>');
+    }
+    window.removeFromWishlist = function(id){ const idx=state.wishlist.indexOf(id); if(idx>-1) state.wishlist.splice(idx,1); localStorage.setItem('greenscape_wishlist', JSON.stringify(state.wishlist)); updateWishlistCount(); renderPlants(); openWishlist(); }
+
+    // --- Ratings ---
+    function renderRatingWidget(itemId){
+      const current = state.ratings[itemId]||0;
+      let html = '<div class="rating">';
+      for(let i=1;i<=5;i++){
+        html += `<span class="star ${i<=current?''+'filled':''}" onclick="setRating('${itemId}',${i})">${i<=current?'★':'☆'}</span>`;
+      }
+      html += '</div>';
+      return html;
+    }
+    window.setRating = function(itemId, val){ state.ratings[itemId]=val; localStorage.setItem('greenscape_ratings', JSON.stringify(state.ratings)); showPlantDetails(state.plants.find(p=>p.id===itemId) || {name:'Rated'}); }
+
+    // --- Modal helpers ---
+    function showModal(title, bodyHtml){ document.getElementById('modalTitle').textContent = title; document.getElementById('modalBody').innerHTML = bodyHtml; document.getElementById('modalBackdrop').classList.add('show'); }
+    function closeModal(){ document.getElementById('modalBackdrop').classList.remove('show'); }
+
+    // --- Search ---
+    function doSearch(q){ q = (q||'').toLowerCase().trim(); if(!q) { renderTips(state.tips); renderPlants(); renderProducts(); return; }
+      const tipMatches = state.tips.filter(t=> (t.title+t.excerpt+t.cat).toLowerCase().includes(q));
+      const plantMatches = state.plants.filter(p=> (p.name+p.desc).toLowerCase().includes(q));
+      const productMatches = state.products.filter(p=> (p.title).toLowerCase().includes(q));
+      renderTips(tipMatches);
+      renderPlantsFiltered(plantMatches);
+      renderProductsFiltered(productMatches);
+    }
+    function renderPlantsFiltered(list){ const container = document.getElementById('plantList'); container.innerHTML=''; if(!list.length){ container.innerHTML='<div class="muted">No plants matched</div>'; return;} list.forEach(p=>{ const card = el('div',{class:'plant-card'},[ el('img',{src:p.img, alt:p.name}), el('div',{},[ el('div',{class:'flex', style:'justify-content:space-between;align-items:center'},[ el('strong',{},p.name), el('div',{},[ el('button',{class:'fav', onclick:()=>toggleWishlist(p.id)}, state.wishlist.includes(p.id)?'★':'☆') ]) ]), el('div',{class:'meta small'},p.desc), el('div',{class:'small muted'},`Best: ${p.season}`), el('div',{style:'margin-top:6px'},[ el('button',{class:'btn secondary', onclick:()=>showPlantDetails(p)},'Details') ]) ]) ]); container.appendChild(card); }); }
+    function renderProductsFiltered(list){ const container = document.getElementById('productList'); container.innerHTML=''; if(!list.length){ container.innerHTML='<div class="muted">No products matched</div>'; return;} list.forEach(pr=>{ const item = el('div',{class:'product', style:'margin-bottom:12px'},[ el('img',{src:pr.img,alt:pr.title}), el('div',{},[ el('div',{},[el('strong',{},pr.title)]), el('div',{class:'small muted'},pr.price), el('div',{class:'small'},`Rating: ${pr.rating} / 5`), el('div',{},[ el('button',{class:'btn secondary', onclick:()=>addToWishlist(pr.id)},'Add to wishlist') ]) ]) ]); container.appendChild(item); }); }
+
+    // --- External API demo (mocked fallback included) ---
+    async function lookupPlant(query){
+      const out = document.getElementById('apiResult'); out.innerHTML = 'Searching...';
+      const API_KEY = 'YOUR_API_KEY_HERE'; // replace with real key
+      const endpoint = `https://api.plant.id/v2/identify`; // example; needs actual body and key
+
+      // For demo: show mocked data if no key
+      if(!API_KEY || API_KEY.includes('YOUR')){
+        // Mocked response
+        await new Promise(r=>setTimeout(r,500));
+        const mock = { common_name: query, scientific_name: 'Solanum lycopersicum', family: 'Solanaceae', care: 'Full sun, 6-8 hrs, regular watering', image: 'https://images.unsplash.com/photo-1518976024611-4888f4a6f4c0?auto=format&fit=crop&w=600&q=60' };
+        out.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><img src="${mock.image}" style="width:100px;height:80px;object-fit:cover;border-radius:8px"/><div><strong>${mock.common_name}</strong><div class="small muted">${mock.scientific_name} — ${mock.family}</div><div class="small">${mock.care}</div></div></div>`;
+        return;
+      }
+
+      // If user supplies actual key, you could perform fetch (note: CORS & secure key requirements)
+      try{
+        const resp = await fetch(endpoint, {method:'POST',headers:{'Content-Type':'application/json','Api-Key':API_KEY},body:JSON.stringify({queries:[{image:query}]})});
+        if(!resp.ok) throw new Error('api error');
+        const data = await resp.json();
+        // parse and display minimally
+        out.innerHTML = `<pre style="white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>`;
+      }catch(err){ out.innerHTML = `<div class="muted">API call failed: ${err.message}</div>` }
+    }
+
+    // --- Articles stub ---
+    const ARTICLES = [
+      {id:'a1',title:'Why native plants matter',excerpt:'Native plants support local pollinators and need less water.'},
+      {id:'a2',title:'Reducing plastic in garden tools',excerpt:'Look for recycled materials and long-lasting construction.'}
+    ];
+    function renderArticles(){ const c=document.getElementById('articles'); c.innerHTML=''; ARTICLES.forEach(a=>{ c.appendChild(el('div',{style:'padding:10px 0;border-bottom:1px solid rgba(0,0,0,0.04)'},[el('strong',{},a.title), el('div',{class:'small muted'},a.excerpt)]) );}); }
+
+    // --- bootstrap UI ---
+    document.getElementById('searchBtn').addEventListener('click', ()=>doSearch(document.getElementById('globalSearch').value));
+    document.getElementById('globalSearch').addEventListener('keydown', (e)=>{ if(e.key==='Enter') doSearch(e.target.value); });
+    document.getElementById('lookupBtn').addEventListener('click', ()=> lookupPlant(document.getElementById('plantQuery').value));
+    document.getElementById('openWishlistBtn').addEventListener('click', openWishlist);
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', (e)=>{ if(e.target.id==='modalBackdrop') closeModal(); });
+
+    // initial renders
+    renderChips(); renderTips(state.tips); renderPlants(); renderProducts(); renderArticles(); updateWishlistCount();
+
+  </script>
+</body>
+</html>
